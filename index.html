@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>memory.md 通用生成模板</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #060810;
+    --surface:   #0c0f1a;
+    --surface2:  #131828;
+    --border:    #2a3350;
+    --accent:    #3dffa0;
+    --accent2:   #ff7070;
+    --accent3:   #ffcc44;
+    --accent4:   #6ab8ff;
+    --text:      #ffffff;
+    --text-muted:#dde3f5;
+    --text-dim:  #99a8c8;
+    --mono:      'IBM Plex Mono', monospace;
+    --sans:      'Noto Sans TC', sans-serif;
+    --display:   'Syne', sans-serif;
+    --nav-w:     260px;
+    --radius:    8px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.75;
+    display: flex;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Noise overlay ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ════════════════════════════
+     SIDEBAR NAV
+  ════════════════════════════ */
+  nav {
+    position: fixed;
+    top: 0; left: 0;
+    width: var(--nav-w);
+    height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    z-index: 100;
+    animation: slideIn 0.5s ease;
+  }
+
+  @keyframes slideIn {
+    from { transform: translateX(-20px); opacity: 0; }
+    to   { transform: translateX(0);     opacity: 1; }
+  }
+
+  .nav-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    background: rgba(79,255,176,0.1);
+    border: 1px solid rgba(79,255,176,0.3);
+    padding: 2px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+
+  .nav-logo h2 {
+    font-family: var(--display);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .nav-logo h2 span {
+    color: var(--accent);
+  }
+
+  .nav-section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 20px 24px 6px;
+  }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 24px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-family: var(--sans);
+    transition: all 0.2s;
+    border-left: 2px solid transparent;
+  }
+
+  nav a:hover {
+    color: var(--text);
+    background: var(--surface2);
+    border-left-color: var(--accent);
+  }
+
+  nav a .num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: #6a7a9a;
+    min-width: 18px;
+  }
+
+  .nav-footer {
+    margin-top: auto;
+    padding: 20px 24px;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #99a8c8;
+    line-height: 1.6;
+  }
+
+  /* ════════════════════════════
+     MAIN CONTENT
+  ════════════════════════════ */
+  main {
+    margin-left: var(--nav-w);
+    flex: 1;
+    padding: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 80px 64px 60px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, var(--surface) 0%, var(--bg) 60%);
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.6s ease;
+  }
+
+  .hero::after {
+    content: 'memory.md';
+    position: absolute;
+    right: -20px; bottom: -40px;
+    font-family: var(--display);
+    font-size: 120px;
+    font-weight: 800;
+    color: rgba(255,255,255,0.02);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  @keyframes fadeUp {
+    from { transform: translateY(16px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+
+  .hero-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 {
+    font-family: var(--display);
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .hero-desc {
+    max-width: 560px;
+    color: #dde3f5;
+    font-size: 15px;
+    line-height: 1.8;
+    margin-bottom: 32px;
+  }
+
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 3px;
+    border: 1px solid;
+  }
+
+  .tag-green  { color: var(--accent);  border-color: rgba(79,255,176,0.3);  background: rgba(79,255,176,0.06); }
+  .tag-red    { color: var(--accent2); border-color: rgba(255,107,107,0.3); background: rgba(255,107,107,0.06); }
+  .tag-yellow { color: var(--accent3); border-color: rgba(255,209,102,0.3); background: rgba(255,209,102,0.06); }
+  .tag-blue   { color: var(--accent4); border-color: rgba(116,185,255,0.3); background: rgba(116,185,255,0.06); }
+
+  /* Content sections */
+  .content {
+    padding: 0 64px 80px;
+    background: var(--bg);
+  }
+
+  .section {
+    padding-top: 60px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 48px;
+    background: var(--bg);
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(79,255,176,0.08);
+    border: 1px solid rgba(79,255,176,0.2);
+    padding: 3px 10px;
+    border-radius: 3px;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .section h2 {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 700;
+    color: #eef2ff;
+  }
+
+  /* Info grid */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color 0.2s;
+  }
+
+  .info-card:hover { border-color: var(--accent); }
+
+  .info-card .label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .info-card .value {
+    font-size: 14px;
+    color: #eef2ff;
+  }
+
+  .info-card .value code {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent3);
+  }
+
+  /* Prompt block */
+  .prompt-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .prompt-block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .prompt-block-header span {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+  }
+
+  .copy-btn {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    background: rgba(79,255,176,0.1);
+    border: 1px solid rgba(79,255,176,0.2);
+    padding: 3px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.08em;
+  }
+
+  .copy-btn:hover {
+    background: rgba(79,255,176,0.2);
+    border-color: rgba(79,255,176,0.5);
+  }
+
+  .prompt-body {
+    padding: 20px 24px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.85;
+    color: #eef2ff;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 420px;
+    overflow-y: auto;
+  }
+
+  .prompt-body::-webkit-scrollbar { width: 4px; }
+  .prompt-body::-webkit-scrollbar-track { background: var(--surface); }
+  .prompt-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* Highlight inside prompt */
+  .prompt-body .kw  { color: var(--accent4); }
+  .prompt-body .str { color: var(--accent3); }
+  .prompt-body .cmt { color: var(--text-dim); font-style: italic; }
+  .prompt-body .hl  { color: var(--accent); }
+
+  /* Structure tree */
+  .tree {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 2;
+    color: #eef2ff;
+    margin-bottom: 20px;
+  }
+
+  .tree .dir  { color: var(--accent4); }
+  .tree .file { color: var(--text); }
+  .tree .note { color: var(--text-dim); font-style: italic; }
+
+  /* Steps */
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .step {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .step:hover {
+    border-color: rgba(79,255,176,0.3);
+    transform: translateX(4px);
+  }
+
+  .step-num {
+    font-family: var(--display);
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--accent);
+    opacity: 0.7;
+    min-width: 32px;
+    line-height: 1;
+    padding-top: 2px;
+  }
+
+  .step-body .step-title {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .step-body p {
+    font-size: 13px;
+    color: #d8e2f8;
+    line-height: 1.6;
+  }
+
+  .step-body code {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent3);
+    background: rgba(255,209,102,0.08);
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+
+  /* Section 11 — special highlight */
+  .restore-block {
+    background: linear-gradient(135deg, rgba(79,255,176,0.04), rgba(116,185,255,0.04));
+    border: 1px solid rgba(79,255,176,0.2);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+
+  .restore-block h3 {
+    font-family: var(--display);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .restore-block p {
+    font-size: 13px;
+    color: #d8e2f8;
+    line-height: 1.7;
+  }
+
+  /* Tips */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .tip-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .tip-card .tip-icon {
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+
+  .tip-card h4 {
+    font-family: var(--display);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .tip-card p {
+    font-size: 12.5px;
+    color: #d8e2f8;
+    line-height: 1.65;
+  }
+
+  /* Notice callout */
+  .callout {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 16px 20px;
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .callout-green {
+    background: rgba(61,255,160,0.10);
+    border: 1px solid rgba(61,255,160,0.45);
+    color: #d0fde8;
+  }
+
+  .callout-yellow {
+    background: rgba(255,204,68,0.10);
+    border: 1px solid rgba(255,204,68,0.45);
+    color: #fff0c0;
+  }
+
+  .callout-icon {
+    font-size: 16px;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 20px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  thead tr {
+    background: #1a2035;
+    border-bottom: 2px solid var(--border);
+  }
+
+  tbody tr {
+    background: var(--surface);
+  }
+
+  tbody tr:nth-child(even) {
+    background: #0f1422;
+  }
+
+  th {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #c0cfee;
+    padding: 12px 16px;
+    text-align: left;
+  }
+
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: #eef2ff;
+  }
+
+  tr:hover td { background: #1e2540; color: #ffffff; }
+
+  td code {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent3);
+    background: rgba(255,204,68,0.15);
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    nav { transform: translateX(-100%); }
+    main { margin-left: 0; }
+    .hero, .content { padding-left: 24px; padding-right: 24px; }
+    .hero h1 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<nav>
+  <div class="nav-logo">
+    <div class="badge">TEMPLATE v1.0</div>
+    <h2>memory.md<br><span>通用生成模板</span></h2>
+  </div>
+
+  <div class="nav-section-label">文件結構</div>
+  <a href="#s1"><span class="num">01</span> 專案簡介</a>
+  <a href="#s2"><span class="num">02</span> 技術架構</a>
+  <a href="#s3"><span class="num">03</span> 檔案結構</a>
+  <a href="#s4"><span class="num">04</span> 核心功能說明</a>
+  <a href="#s5"><span class="num">05</span> 關鍵程式碼片段</a>
+  <a href="#s6"><span class="num">06</span> 部署資訊</a>
+  <a href="#s7"><span class="num">07</span> 安裝 &amp; 環境設定</a>
+  <a href="#s8"><span class="num">08</span> 開發歷程摘要</a>
+  <a href="#s9"><span class="num">09</span> 已知問題 &amp; 待辦</a>
+  <a href="#s10"><span class="num">10</span> 給未來開發者的話</a>
+  <a href="#s11"><span class="num">11</span> Claude 對話恢復提示</a>
+
+  <div class="nav-section-label">使用指南</div>
+  <a href="#how-to-use"><span class="num">→</span> 如何使用</a>
+  <a href="#quick-update"><span class="num">→</span> 快速更新版</a>
+
+  <div class="nav-footer">
+    適用於任何網站 / App 專案<br>
+    部署：GitHub Pages · 本地 · 雲端
+  </div>
+</nav>
+
+<!-- ── MAIN ── -->
+<main>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-label">// Universal Project Memory Template</div>
+    <h1>memory.md<br><em>通用生成模板</em></h1>
+    <p class="hero-desc">
+      每次專案開發完成或重大更新後，將此 prompt 貼給 Claude，
+      讓 AI 幫你生成一份完整的專案記憶文件。
+      任何設備、任何時間，都能無縫恢復開發 context。
+    </p>
+    <div class="hero-tags">
+      <span class="tag tag-green">恢復開發 context</span>
+      <span class="tag tag-yellow">自己查閱備忘</span>
+      <span class="tag tag-red">交接給其他人</span>
+      <span class="tag tag-blue">部署到新設備</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- How to Use -->
+    <div class="section" id="how-to-use">
+      <div class="section-header">
+        <span class="section-num">使用方式</span>
+        <h2>如何使用這份模板</h2>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">複製完整 Prompt</div>
+            <p>從下方各節複製對應的 prompt 區塊，或直接複製「完整版 Prompt」。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">附上專案資訊</div>
+            <p>在 prompt 末尾貼上你的程式碼、說明、或 GitHub repo URL。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">貼給 Claude 執行</div>
+            <p>Claude 會按照 11 個固定區塊，生成完整的 <code>memory.md</code> 文件。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">存入 GitHub Repo 根目錄</div>
+            <p>Commit 並 push，任何設備 <code>git clone</code> 後即可取得最新 memory。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-green">
+        <span class="callout-icon">💡</span>
+        <span>建議在每次重大更新後執行一次，而非每次小修改都重新生成整份文件。小幅更新請使用頁面末尾的「快速更新版 Prompt」。</span>
+      </div>
+    </div>
+
+    <!-- Complete Prompt -->
+    <div class="section" id="s1">
+      <div class="section-header">
+        <span class="section-num">完整 Prompt</span>
+        <h2>複製此 Prompt 給 Claude</h2>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-block-header">
+          <span>prompt / memory-generator.txt</span>
+          <button class="copy-btn" onclick="copyPrompt('main-prompt')">COPY</button>
+        </div>
+        <div class="prompt-body" id="main-prompt">你是一位資深的專案文件撰寫專家。
+請根據我提供的資訊，為這個專案生成一份完整的 `memory.md` 檔案。
+
+這份文件的用途：
+1. 讓未來的 Claude（或其他 AI）快速恢復開發 context，不需要重新解釋背景
+2. 讓我自己在任何設備上都能快速回想整個專案狀況
+3. 方便交接給其他開發者或協作者
+4. 部署到新設備時的完整操作參考
+
+請嚴格按照以下結構生成，使用繁體中文，內容盡量完整詳細：
+
+---
+
+# [專案名稱] — memory.md
+
+## 1. 專案簡介
+- **專案名稱**：
+- **主要目的**：（這個專案是什麼？解決什麼問題？）
+- **目標使用者**：（誰會用這個？）
+- **目前版本**：（v1.0 / 開發中 / 等）
+- **最後更新日期**：
+
+## 2. 技術架構
+- **語言 / 框架**：（HTML/CSS/JS、React、Vue 等）
+- **主要依賴套件**：（列出所有外部 library，包含版本）
+- **是否有外部 API**：（有的話列出名稱與用途）
+- **特殊技術亮點**：（有什麼不常見的實作方式值得記錄？）
+
+## 3. 檔案結構
+（依實際檔案結構填寫，並在每個重要檔案後加上簡短說明）
+
+## 4. 核心功能說明
+（列出所有主要功能，每項說明：功能名稱、運作邏輯、相關程式碼位置）
+
+## 5. 關鍵程式碼片段
+（記錄最重要、最容易忘記、或最難理解的程式碼段落，加上詳細解說）
+
+## 6. 部署資訊
+- GitHub Repository URL：
+- 分支策略：
+- GitHub Pages URL：
+- 本地端存放路徑：
+- 其他平台與部署指令：
+
+## 7. 安裝 & 環境設定
+（在全新設備上從零開始跑起這個專案的完整步驟）
+
+## 8. 開發歷程摘要
+（簡短紀錄專案演變，方便理解設計決策的脈絡）
+
+## 9. 已知問題 & 待辦事項
+- 🐛 已知問題（含嚴重程度）
+- 📌 待辦事項（含優先程度）
+
+## 10. 給下一位開發者（或未來的自己）的話
+（踩過的坑、注意事項、設計考量、未來改進方向）
+
+## 11. Claude 對話恢復提示
+（下次開啟新對話時，直接貼給 Claude 用的 context 摘要）
+
+---
+
+【請根據以下我提供的資訊來填寫上述結構】
+
+[在這裡貼上你的專案描述、程式碼、或現有文件]</div>
+      </div>
+    </div>
+
+    <!-- Structure Overview -->
+    <div class="section" id="s3">
+      <div class="section-header">
+        <span class="section-num">文件架構</span>
+        <h2>memory.md 的 11 個區塊</h2>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>區塊名稱</th>
+            <th>主要用途</th>
+            <th>主要讀者</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>01</td><td>專案簡介</td><td>快速了解這是什麼專案</td><td><code>Claude</code> <code>自己</code> <code>他人</code></td></tr>
+          <tr><td>02</td><td>技術架構</td><td>語言、框架、套件清單</td><td><code>Claude</code> <code>他人</code></td></tr>
+          <tr><td>03</td><td>檔案結構</td><td>各檔案的用途說明</td><td><code>Claude</code> <code>他人</code></td></tr>
+          <tr><td>04</td><td>核心功能說明</td><td>所有功能的邏輯與位置</td><td><code>Claude</code> <code>他人</code></td></tr>
+          <tr><td>05</td><td>關鍵程式碼片段</td><td>最難理解的段落解說</td><td><code>Claude</code> <code>他人</code></td></tr>
+          <tr><td>06</td><td>部署資訊</td><td>各平台 URL 與部署流程</td><td><code>自己</code> <code>新設備</code></td></tr>
+          <tr><td>07</td><td>安裝 &amp; 環境設定</td><td>從零啟動的完整步驟</td><td><code>新設備</code> <code>他人</code></td></tr>
+          <tr><td>08</td><td>開發歷程摘要</td><td>版本變更紀錄</td><td><code>自己</code> <code>他人</code></td></tr>
+          <tr><td>09</td><td>已知問題 &amp; 待辦</td><td>Bug 清單與下一步</td><td><code>自己</code> <code>Claude</code></td></tr>
+          <tr><td>10</td><td>給未來開發者的話</td><td>踩坑紀錄、注意事項</td><td><code>自己</code> <code>他人</code></td></tr>
+          <tr><td>11</td><td>Claude 對話恢復提示</td><td>新對話直接貼的 context</td><td><code>Claude</code></td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout-yellow">
+        <span class="callout-icon">⚠️</span>
+        <span>第 11 節是最關鍵的一節：它是濃縮版的 context，讓你開新對話時不需要重貼整份 memory.md，只貼第 11 節就能讓 Claude 快速接手。</span>
+      </div>
+    </div>
+
+    <!-- Section 11 Restore -->
+    <div class="section" id="s11">
+      <div class="section-header">
+        <span class="section-num">11</span>
+        <h2>Claude 對話恢復提示範例</h2>
+      </div>
+
+      <div class="restore-block">
+        <h3>// 第 11 節的標準格式</h3>
+        <p>這段文字由 Claude 生成並儲存在 memory.md 內。下次開新對話時，直接把這段貼過去即可無縫繼續。</p>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-block-header">
+          <span>範例：第 11 節內容</span>
+          <button class="copy-btn" onclick="copyPrompt('restore-prompt')">COPY</button>
+        </div>
+        <div class="prompt-body" id="restore-prompt">請幫我繼續開發以下專案：
+
+- 專案名稱：[名稱]
+- 技術棧：[HTML/CSS/JS 或其他]
+- 目前狀況：[簡述目前完成的功能]
+- 我想做的是：[下一步任務]
+- 部署位置：[GitHub Pages URL 或本地]
+
+詳細背景請參考以下 memory.md 全文：
+[貼上 memory.md 內容]</div>
+      </div>
+    </div>
+
+    <!-- Quick Update -->
+    <div class="section" id="quick-update">
+      <div class="section-header">
+        <span class="section-num">快速更新版</span>
+        <h2>小幅修改後使用</h2>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-block-header">
+          <span>prompt / quick-update.txt</span>
+          <button class="copy-btn" onclick="copyPrompt('update-prompt')">COPY</button>
+        </div>
+        <div class="prompt-body" id="update-prompt">我剛剛對專案做了以下更新：
+[描述變更內容]
+
+請幫我更新 memory.md 中相關的段落（第X節、第9節的待辦、第8節的歷程）。
+
+以下是目前的 memory.md：
+[貼上現有 memory.md]</div>
+      </div>
+
+      <div class="tips-grid">
+        <div class="tip-card">
+          <div class="tip-icon">📁</div>
+          <h4>存放在 Repo 根目錄</h4>
+          <p>每個專案根目錄放一份 <code>memory.md</code>，commit 進 GitHub，任何設備 clone 後就能取得。</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">🔄</div>
+          <h4>更新時機</h4>
+          <p>大功能完成後 → 完整重生成<br>小修改 → 只更新對應節次</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">📱</div>
+          <h4>換設備時</h4>
+          <p>git clone → 開 memory.md → 貼第 11 節給 Claude → 直接繼續開發。</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">🤝</div>
+          <h4>交接給他人</h4>
+          <p>分享 GitHub repo，對方讀 memory.md 即可完整了解專案架構與狀態。</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<script>
+function copyPrompt(id) {
+  const el = document.getElementById(id);
+  const text = el.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = el.previousElementSibling
+      ? el.closest('.prompt-block').querySelector('.copy-btn')
+      : null;
+    const allBtns = document.querySelectorAll('.copy-btn');
+    allBtns.forEach(b => {
+      if (b.onclick && b.onclick.toString().includes(id)) {
+        const orig = b.textContent;
+        b.textContent = 'COPIED ✓';
+        b.style.color = '#4fffb0';
+        setTimeout(() => { b.textContent = orig; b.style.color = ''; }, 1800);
+      }
+    });
+  });
+}
+
+// Highlight active nav link on scroll
+const sections = document.querySelectorAll('.section[id]');
+const navLinks = document.querySelectorAll('nav a');
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(link => {
+        link.style.color = '';
+        link.style.borderLeftColor = '';
+      });
+      const active = document.querySelector(`nav a[href="#${entry.target.id}"]`);
+      if (active) {
+        active.style.color = 'var(--accent)';
+        active.style.borderLeftColor = 'var(--accent)';
+      }
+    }
+  });
+}, { threshold: 0.3 });
+
+sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
